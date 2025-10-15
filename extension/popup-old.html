@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursor Token 获取器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 450px;
+      min-height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+    
+    .container {
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+    
+    .header h1 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+    
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .status {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    
+    .status.info {
+      background: #e3f2fd;
+      border: 1px solid #2196f3;
+      color: #1565c0;
+    }
+    
+    .status.success {
+      background: #e8f5e9;
+      border: 1px solid #4caf50;
+      color: #2e7d32;
+    }
+    
+    .status.error {
+      background: #ffebee;
+      border: 1px solid #f44336;
+      color: #c62828;
+    }
+    
+    .status.loading {
+      background: #fff3e0;
+      border: 1px solid #ff9800;
+      color: #e65100;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 10px;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+    
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(56, 239, 125, 0.4);
+    }
+    
+    .result {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      word-break: break-all;
+      display: none;
+    }
+    
+    .result.show {
+      display: block;
+    }
+    
+    .result-label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 11px;
+      color: #666;
+    }
+    
+    .steps {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+    
+    .step {
+      display: flex;
+      align-items: start;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    
+    .step-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    
+    .step-icon.pending {
+      background: #e0e0e0;
+      color: #757575;
+    }
+    
+    .step-icon.active {
+      background: #667eea;
+      color: white;
+      animation: pulse 1.5s infinite;
+    }
+    
+    .step-icon.done {
+      background: #4caf50;
+      color: white;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    
+    .loader {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 Cursor Token 获取器</h1>
+      <p>完全自动化 • 一键获取</p>
+    </div>
+    
+    <div class="card">
+      <div id="status" class="status info">
+        点击下方按钮开始自动获取流程
+      </div>
+      
+      <button id="startBtn" class="btn btn-primary">
+        ⚡ 一键自动获取 Token
+      </button>
+      
+      <button id="copyBtn" class="btn btn-success" style="display: none;">
+        📋 复制 Access Token
+      </button>
+      
+      <button id="debugBtn" class="btn btn-primary" style="display: none; background: #ff9800;">
+        🔍 查看调试信息
+      </button>
+      
+      <button id="skipBtn" class="btn btn-primary" style="display: none; background: #f44336;">
+        ⏭️ 已完成授权，手动继续
+      </button>
+      
+      <div id="result" class="result">
+        <div class="result-label">👤 User ID:</div>
+        <div id="userId"></div>
+        <div class="result-label" style="margin-top: 10px;">🔑 Access Token:</div>
+        <div id="accessToken"></div>
+      </div>
+      
+      <div class="steps">
+        <div class="step">
+          <div id="step1" class="step-icon pending">1</div>
+          <div>读取 Session Token</div>
+        </div>
+        <div class="step">
+          <div id="step2" class="step-icon pending">2</div>
+          <div>生成认证参数</div>
+        </div>
+        <div class="step">
+          <div id="step3" class="step-icon pending">3</div>
+          <div>打开授权窗口</div>
+        </div>
+        <div class="step">
+          <div id="step4" class="step-icon pending">4</div>
+          <div>等待授权完成</div>
+        </div>
+        <div class="step">
+          <div id="step5" class="step-icon pending">5</div>
+          <div>获取 Access Token</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

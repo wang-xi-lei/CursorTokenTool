@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursor Token 获取器 - 书签工具</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .bookmarklet {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 20px 0;
+            cursor: move;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .bookmarklet:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .instruction {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        code {
+            background: #e7ecf3;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔖 Cursor Token 获取书签工具</h1>
+    
+    <div class="instruction">
+        <h2>📝 使用方法：</h2>
+        <ol>
+            <li>将下方的蓝色按钮拖拽到浏览器的书签栏</li>
+            <li>访问 <a href="https://cursor.com" target="_blank">cursor.com</a> 并登录</li>
+            <li>点击书签栏中的"获取Cursor Token"按钮</li>
+            <li>Token 将自动复制到剪贴板</li>
+            <li>返回应用页面粘贴即可</li>
+        </ol>
+    </div>
+
+    <div style="text-align: center; margin: 40px 0;">
+        <a href="javascript:(function(){var token=document.cookie.split(';').find(c=>c.trim().startsWith('WorkosCursorSessionToken='));if(token){token=token.split('=')[1];navigator.clipboard.writeText(token).then(()=>alert('✅ Token已复制到剪贴板！\n\n'+token.substring(0,50)+'...')).catch(()=>prompt('请手动复制以下Token:',token))}else{alert('❌ 未找到WorkosCursorSessionToken\n请确保已登录cursor.com')}})();" 
+           class="bookmarklet">
+            🔑 获取 Cursor Token
+        </a>
+        <p style="color: #666; font-size: 14px;">👆 拖拽此按钮到书签栏</p>
+    </div>
+
+    <div class="warning">
+        <h3>⚠️ 注意事项：</h3>
+        <ul>
+            <li>此书签工具必须在 <code>cursor.com</code> 域名下使用</li>
+            <li>Token 是敏感信息，请妥善保管</li>
+            <li>不要在公共场所或他人电脑上使用</li>
+        </ul>
+    </div>
+
+    <div class="instruction">
+        <h3>💡 替代方法 - 手动获取：</h3>
+        <ol>
+            <li>访问 <a href="https://cursor.com" target="_blank">cursor.com</a></li>
+            <li>按 <kbd>F12</kbd> 打开开发者工具</li>
+            <li>切换到 <strong>Application</strong> 标签页</li>
+            <li>展开 Cookies → https://cursor.com</li>
+            <li>找到 <code>WorkosCursorSessionToken</code></li>
+            <li>双击复制其值</li>
+        </ol>
+    </div>
+
+    <hr style="margin: 40px 0;">
+    <p style="text-align: center; color: #666;">
+        <a href="/" style="color: #667eea; text-decoration: none;">← 返回应用首页</a>
+    </p>
+</body>
+</html>

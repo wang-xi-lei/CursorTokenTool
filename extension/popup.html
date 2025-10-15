@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursor Token 获取器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 500px;
+      min-height: 600px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      overflow-x: hidden;
+    }
+    
+    .container {
+      padding: 0;
+      background: white;
+      min-height: 600px;
+    }
+    
+    /* 顶部栏 */
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 24px 24px 32px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+    }
+    
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      left: -5%;
+      width: 150px;
+      height: 150px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+    
+    .header-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .logo {
+      font-size: 32px;
+      margin-bottom: 8px;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    
+    .header p {
+      font-size: 14px;
+      opacity: 0.95;
+      font-weight: 400;
+    }
+    
+    /* 主内容区 */
+    .content {
+      padding: 24px;
+    }
+    
+    /* 状态卡片 */
+    .status-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      border: 1px solid #f0f0f0;
+      transition: all 0.3s ease;
+    }
+    
+    .status-card.info {
+      background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+      border-color: #90caf9;
+    }
+    
+    .status-card.success {
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+      border-color: #81c784;
+    }
+    
+    .status-card.error {
+      background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%);
+      border-color: #e57373;
+    }
+    
+    .status-card.loading {
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border-color: #ffb74d;
+    }
+    
+    .status-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    .status-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-wrap;
+    }
+    
+    /* 按钮组 */
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn span {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+    
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(56, 239, 125, 0.4);
+    }
+    
+    .btn-warning {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+    
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    
+    /* 步骤指示器 */
+    .steps {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    
+    .steps-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .step {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    .step:last-child {
+      margin-bottom: 0;
+    }
+    
+    .step.active {
+      background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+    }
+    
+    .step.done {
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+    }
+    
+    .step-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+    
+    .step-icon.pending {
+      background: #e0e0e0;
+      color: #757575;
+    }
+    
+    .step-icon.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      animation: spin 2s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .step-icon.done {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+    
+    .step-text {
+      font-size: 14px;
+      color: #333;
+      flex: 1;
+    }
+    
+    /* Token 结果卡片 */
+    .result-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      border: 2px solid #11998e;
+      display: none;
+      animation: slideUp 0.5s ease;
+    }
+    
+    .result-card.show {
+      display: block;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #e8f5e9;
+    }
+    
+    .result-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #11998e;
+    }
+    
+    .result-item {
+      margin-bottom: 16px;
+    }
+    
+    .result-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .result-value {
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      word-break: break-all;
+      max-height: 120px;
+      overflow-y: auto;
+      color: #333;
+    }
+    
+    /* 加载动画 */
+    .loader {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    /* 滚动条美化 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-content">
+        <div class="logo">🚀</div>
+        <h1>Cursor Token 获取器</h1>
+        <p>一键自动化获取 Access Token</p>
+      </div>
+    </div>
+    
+    <div class="content">
+      <!-- 状态卡片 -->
+      <div id="status" class="status-card info">
+        <div class="status-icon">💡</div>
+        <div class="status-text">点击下方按钮开始自动获取流程</div>
+      </div>
+      
+      <!-- 按钮组 -->
+      <div class="button-group">
+        <button id="startBtn" class="btn btn-primary">
+          <span>⚡ 一键自动获取 Token</span>
+        </button>
+        
+        <button id="copyBtn" class="btn btn-success" style="display: none;">
+          <span>📋 复制 Access Token</span>
+        </button>
+        
+        <button id="skipBtn" class="btn btn-warning" style="display: none;">
+          <span>⏭️ 已完成授权，立即继续</span>
+        </button>
+        
+        <button id="debugBtn" class="btn btn-primary" style="display: none; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <span>🔍 查看调试信息</span>
+        </button>
+      </div>
+      
+      <!-- 步骤指示器 -->
+      <div class="steps">
+        <div class="steps-title">📊 执行进度</div>
+        
+        <div class="step">
+          <div id="step1" class="step-icon pending">1</div>
+          <div class="step-text">读取 Cookie 数据</div>
+        </div>
+        
+        <div class="step">
+          <div id="step2" class="step-icon pending">2</div>
+          <div class="step-text">生成认证参数</div>
+        </div>
+        
+        <div class="step">
+          <div id="step3" class="step-icon pending">3</div>
+          <div class="step-text">打开授权窗口</div>
+        </div>
+        
+        <div class="step">
+          <div id="step4" class="step-icon pending">4</div>
+          <div class="step-text">等待用户授权</div>
+        </div>
+        
+        <div class="step">
+          <div id="step5" class="step-icon pending">5</div>
+          <div class="step-text">获取 Access Token</div>
+        </div>
+      </div>
+      
+      <!-- Token 结果 -->
+      <div id="result" class="result-card">
+        <div class="result-header">
+          <div style="font-size: 32px;">🎉</div>
+          <div class="result-title">获取成功</div>
+        </div>
+        
+        <div class="result-item">
+          <div class="result-label">👤 User ID</div>
+          <div id="userId" class="result-value"></div>
+        </div>
+        
+        <div class="result-item">
+          <div class="result-label">🔑 Access Token</div>
+          <div id="accessToken" class="result-value"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
